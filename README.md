@@ -1,60 +1,118 @@
 # Governance-Aware Dynamic NFTs for Circular Real Estate
 
-Research prototype: tokenised building records for the use and end-of-life phases of buildings.
-One building = one ERC-721 token, one dwelling = one unit token, one component = one component token,
-all linked. Records change only through attestations by accountable parties; a governance module
-encodes which consents each lifecycle action requires.
+Research prototype of tokenised building records for the **use and end-of-life phases** of buildings.
+One building = one ERC-721 token, one dwelling = one unit token, one building component = one component token,
+all linked. Records change only through attestations by accountable parties (assessor, notary, municipality,
+reclaim company), and a governance module encodes which consents each lifecycle action requires.
 
-This work implements and tests the dynamic-NFT layer of the hybrid framework of
-Kerimzhanova and Dounas (EC3 2026).
+This work specifies, implements and tests the dynamic-NFT layer of the hybrid framework of
+Kerimzhanova and Dounas (EC3 2026). It covers the phase between design-stage digital twins
+(e.g. CryptoTwin1) and second-life material marketplaces (e.g. TRACE).
 
-> **Status:** work in progress (November 2026). Contracts and analysis are incomplete and not audited.
-> Do not use in production.
+> **Status (November 2026):** research prototype, not audited. Do not use in production.
+> Governance rules are configurable and illustrative; they are not a legal analysis of any jurisdiction.
 
 ## Repository structure
 
 ```
-contracts/     Solidity smart contracts (Foundry)
-  src/           PropertyRegistry, interfaces, ...
-  test/          Foundry tests
-analysis/      Python notebooks: BAG / EP-online data analysis and passport generation
-  notebooks/
-  schemas/       JSON Schema + JSON-LD context for building and component metadata
-docs/          Figures and diagrams
+contracts/                 Solidity smart contracts (Foundry)
+  src/                     the five contracts
+  src/interfaces/          their interfaces
+  test/                    unit, scenario and invariant tests
+analysis/                  Python: registry data, passports, EP-online analysis
+  notebooks/               02_neighbourhood.ipynb, 03_ep_online_month.ipynb
+  schemas/                 JSON Schemas + JSON-LD context for building and component metadata
+  results/                 neighbourhood passports (v1, v2) and summary table
+  figures/                 paper figures (PDF, PNG)
+  data/                    raw downloads and caches (local only, not in Git)
 ```
 
-## Contracts
+## Smart contracts
+
+| Contract | Purpose |
+|---|---|
+| `PropertyRegistry` | Building and unit tokens (ERC-721 + ERC-4906) bound to BAG identifiers; metadata pointer; transfers only via notary escrow; lifecycle ACTIVE → DECONSTRUCTION → DEMOLISHED (frozen). Units follow their building's status. |
+| `AttestationHub` | The only way a record changes: role-based attestations (energy label, permit, demolition permit, inspection) with a validity date evaluated at read time; replacements supersede earlier attestations; revocation; batches anchored as one Merkle root with per-building metadata updates. |
+| `ComponentToken` | One ERC-721 token per reclaimable component (window, beam, door, ...). |
+| `Composition` | Links components to buildings or units. Installed components are held in custody; control follows the owner of the parent; attaching needs the owner's and the holder's consent; surveyors can record components of existing buildings. |
+| `GovernanceModule` | Rule table per action (weighted majority or all owners, optional occupant consent, override authority); proposals with share-weighted votes snapshotted at creation; overrides by a legal authority; each approval used once. |
+
+Built with Solidity 0.8.24, OpenZeppelin Contracts v5.1.0 and Foundry. Only final token standards are used.
+
+### Running the tests
 
 Requirements: [Foundry](https://book.getfoundry.sh/).
 
 ```bash
 cd contracts
-forge install          # fetches OpenZeppelin v5.1.0 and forge-std
-forge test             # run all tests
-forge test --gas-report
+git submodule update --init --recursive          # OpenZeppelin and forge-std
+forge test --no-match-contract InvariantsTest     # unit and scenario tests (seconds)
+forge test --match-contract InvariantsTest -vv    # invariant tests (about 2 minutes)
+forge test --gas-report                           # gas per function
 ```
 
-| Contract | Purpose | Status |
+| Test file | Tests | Covers |
 |---|---|---|
-| `PropertyRegistry` | Building and unit tokens bound to BAG IDs; metadata pointer; notary-gated transfer | v0, tested |
-| `AttestationHub` | Role-based attestations (energy label, permit, inspection), validity, batches | planned |
-| `ComponentToken`, `Composition` | Component tokens held in custody by building or unit | planned |
-| `GovernanceModule` | Rule table, consents, authority overrides | planned |
+| `PropertyRegistry.t.sol` | 11 | Minting, metadata versions, notary-gated sale |
+| `AttestationHub.t.sol` | 18 | Roles per kind, supersession, expiry without transaction, revocation, batches and Merkle proofs |
+| `Composition.t.sol` | 19 | Two consents, custody, control after sale, surveys, reuse in another building, sale cost independent of component count |
+| `GovernanceModule.t.sol` | 23 | Majority and unanimity rules, refusal and court override, occupant consent, vote transfer on sale, rule snapshots |
+| `Lifecycle.t.sol` | 12 | Scenario S3: demolition with a refusing owner, end to end |
+| `Scenarios.t.sol` | 4 | Scenario S1 (sale of a unit) and S2 (splitting a building, shifting voting weights) |
+| `Invariants.t.sol` | 6 | Random action sequences (256 runs × 500 calls): custody ⇔ parent, consistent parent/child records, constant shares, valid properties, no theft from custody |
 
-## Analysis
+### Deployment order
 
-Requirements: Python 3.11+, `pip install -r analysis/requirements.txt`.
+1. Deploy `PropertyRegistry`, `AttestationHub`, `ComponentToken`, `Composition`, `GovernanceModule`.
+2. `registry.setLinks(governance, hub, composition)` and `componentToken.setComposition(composition)`.
+3. Grant roles: registry `UPDATER_ROLE` → hub; governance `EXECUTOR_ROLE` → registry; component `MINTER_ROLE` → composition;
+   plus oracle, notary, assessor, municipality, surveyor and legal-authority roles. In a real deployment the admin is a consortium multisig.
 
-The notebooks use open Dutch data:
-- **BAG** (buildings and dwelling units), via the PDOK OGC API
-- **CBS Wijken en Buurten 2025** (neighbourhood boundaries)
-- **EP-online** (energy labels; daily mutation files and total file) from RVO
+See `setUp()` in `test/Lifecycle.t.sol` for a complete example.
 
-The neighbourhood passports (version 1 of 1 October 2026 and version 2 of 1 November 2026) are included in
-`analysis/results/neighbourhood/`. They contain only public registry data: BAG identifiers and attributes and
-energy labels. Raw EP-online downloads are not included because of their size; place them in
-`analysis/data/raw/ep-online/` and run the notebooks to regenerate the analysis.
-If an API key is needed, put it in a local `.env` file (never committed).
+## Data analysis
+
+Requirements: Python 3.11+.
+
+```bash
+cd analysis
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+nbstripout --install                              # strip notebook outputs from commits
+```
+
+Data sources (open Dutch registry data):
+- **BAG** buildings and dwelling units, via the PDOK OGC API
+- **CBS Wijken en Buurten 2025** neighbourhood boundaries
+- **EP-online** energy labels (RVO): daily mutation files and monthly total files
+
+| Notebook | Does |
+|---|---|
+| `02_neighbourhood.ipynb` | Builds passports v1 (1 Oct 2026) for Zuidwestkwadrant-Zuid, Amsterdam (BU0363FJ04): 329 buildings, 2,638 dwellings. Needs the EP-online total file of 1 Oct 2026. |
+| `03_ep_online_month.ipynb` | Analyses national label traffic for October 2026, replays the month's events on passports v1, checks the result against the 1 Nov 2026 registry, writes passports v2, the summary table and the figures. |
+
+Place EP-online downloads in `analysis/data/raw/ep-online/mutations/` (daily zips) and `analysis/data/raw/ep-online/total/`
+(total file). Raw downloads are not included because of their size. The passports in `analysis/results/neighbourhood/`
+contain only public registry data (BAG identifiers and attributes, energy labels).
+
+### Key results (October 2026)
+
+| Finding | Value |
+|---|---|
+| National label registrations | 83,517 in 31 days (≈ 2,700 per working day) |
+| Replacements of an existing label | 52.6 % |
+| Genuine withdrawals | 300 (0.4 %) |
+| Labels for new builds not yet in BAG | 10.1 % |
+| Labels arriving in bursts of ≥ 10 per building per day | 26.2 % |
+| Batches per certificate holder per day | 2,813 instead of 83,517 transactions (97 % fewer) |
+| Neighbourhood replay against the 1 Nov registry | 0 mismatches; 8 labels expired without a registry event |
+| Buildings needing a new passport version | 13 of 329 |
+
+## Not yet included
+
+- Converter from passports to schema-valid token metadata with real IPFS CIDs
+- On-chain replay of the October events and gas figures with full-length CIDs
+- Bridges to CryptoTwin1 and TRACE (described in the paper, not implemented)
 
 ## Citation
 
