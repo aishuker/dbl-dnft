@@ -1,0 +1,29 @@
+# ---------- Raw downloads and large intermediate files ----------
+analysis/data/
+data/
+*.zip
+*.parquet
+*.pkl
+
+# ---------- Secrets ----------
+.env
+*.env
+
+# ---------- Python / Jupyter ----------
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# ---------- Foundry build output ----------
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+out/
+cache/
+broadcast/
+
+# ---------- Editors / OS ----------
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,39 @@
+{
+  "@context": {
+    "@vocab": "https://w3id.org/dbl-dnft/vocab#",
+    "dbl": "https://w3id.org/dbl-dnft/vocab#",
+    "bot": "https://w3id.org/bot#",
+    "ifc": "https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2_TC1/OWL#",
+    "schema": "https://schema.org/",
+    "prov": "http://www.w3.org/ns/prov#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+
+    "name": "schema:name",
+    "description": "schema:description",
+    "image": { "@id": "schema:image", "@type": "@id" },
+    "schemaVersion": "schema:schemaVersion",
+    "manufacturer": "schema:manufacturer",
+    "productName": "schema:model",
+    "productionDate": { "@id": "schema:productionDate", "@type": "xsd:date" },
+    "gtin": "schema:gtin",
+    "serialNumber": "schema:serialNumber",
+
+    "constructionYear": { "@id": "dbl:constructionYear", "@type": "xsd:gYear" },
+    "registeredOn": { "@id": "dbl:registeredOn", "@type": "xsd:date" },
+    "validUntil": { "@id": "dbl:validUntil", "@type": "xsd:date" },
+    "issuedOn": { "@id": "dbl:issuedOn", "@type": "xsd:date" },
+    "assessedOn": { "@id": "dbl:assessedOn", "@type": "xsd:date" },
+    "date": { "@id": "dbl:date", "@type": "xsd:date" },
+    "retrievedAt": { "@id": "prov:generatedAtTime", "@type": "xsd:dateTime" },
+    "generatedAt": { "@id": "dbl:generatedAt", "@type": "xsd:dateTime" },
+
+    "sources": "prov:wasDerivedFrom",
+    "previousCid": { "@id": "prov:wasRevisionOf", "@type": "@id" },
+    "bsddUri": { "@id": "rdfs:seeAlso", "@type": "@id" },
+    "epdUri": { "@id": "dbl:epd", "@type": "@id" },
+    "uri": { "@id": "dbl:uri", "@type": "@id" },
+
+    "attributes": null
+  }
+}

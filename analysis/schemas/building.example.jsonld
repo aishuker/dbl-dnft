@@ -1,0 +1,157 @@
+{
+  "@context": {
+    "@vocab": "https://w3id.org/dbl-dnft/vocab#",
+    "dbl": "https://w3id.org/dbl-dnft/vocab#",
+    "bot": "https://w3id.org/bot#",
+    "ifc": "https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2_TC1/OWL#",
+    "schema": "https://schema.org/",
+    "prov": "http://www.w3.org/ns/prov#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "name": "schema:name",
+    "description": "schema:description",
+    "image": {
+      "@id": "schema:image",
+      "@type": "@id"
+    },
+    "schemaVersion": "schema:schemaVersion",
+    "manufacturer": "schema:manufacturer",
+    "productName": "schema:model",
+    "productionDate": {
+      "@id": "schema:productionDate",
+      "@type": "xsd:date"
+    },
+    "gtin": "schema:gtin",
+    "serialNumber": "schema:serialNumber",
+    "constructionYear": {
+      "@id": "dbl:constructionYear",
+      "@type": "xsd:gYear"
+    },
+    "registeredOn": {
+      "@id": "dbl:registeredOn",
+      "@type": "xsd:date"
+    },
+    "validUntil": {
+      "@id": "dbl:validUntil",
+      "@type": "xsd:date"
+    },
+    "issuedOn": {
+      "@id": "dbl:issuedOn",
+      "@type": "xsd:date"
+    },
+    "assessedOn": {
+      "@id": "dbl:assessedOn",
+      "@type": "xsd:date"
+    },
+    "date": {
+      "@id": "dbl:date",
+      "@type": "xsd:date"
+    },
+    "retrievedAt": {
+      "@id": "prov:generatedAtTime",
+      "@type": "xsd:dateTime"
+    },
+    "generatedAt": {
+      "@id": "dbl:generatedAt",
+      "@type": "xsd:dateTime"
+    },
+    "sources": "prov:wasDerivedFrom",
+    "previousCid": {
+      "@id": "prov:wasRevisionOf",
+      "@type": "@id"
+    },
+    "bsddUri": {
+      "@id": "rdfs:seeAlso",
+      "@type": "@id"
+    },
+    "epdUri": {
+      "@id": "dbl:epd",
+      "@type": "@id"
+    },
+    "uri": {
+      "@id": "dbl:uri",
+      "@type": "@id"
+    },
+    "attributes": null
+  },
+  "@id": "eip155:11155111/erc721:0x5FbDB2315678afecb367f032d93F642f64180aa3/1",
+  "@type": [
+    "bot:Building"
+  ],
+  "schemaVersion": "0.2.0",
+  "name": "Building 0363100012345678",
+  "description": "Single-family terraced house, demo record (synthetic values).",
+  "identifiers": {
+    "bagPandId": "0363100012345678",
+    "idScheme": "plain",
+    "municipalityCode": "GM0363",
+    "neighbourhoodCode": "BU03630000"
+  },
+  "physical": {
+    "constructionYear": 1962,
+    "bagStatus": "Pand in gebruik",
+    "useFunctions": [
+      "woonfunctie"
+    ],
+    "numberOfUnits": 1,
+    "floorAreaM2": 118,
+    "footprintAreaM2": 61.5,
+    "heightM": 8.7
+  },
+  "energy": {
+    "label": "C",
+    "registeredOn": "2019-05-14",
+    "validUntil": "2029-05-14",
+    "attestationRef": {
+      "chainId": 11155111,
+      "uid": "0x4f3c2a1b0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b"
+    }
+  },
+  "lifecycle": {
+    "status": "ACTIVE",
+    "permits": [
+      {
+        "type": "renovation",
+        "issuedOn": "2021-03-02",
+        "attestationRef": {
+          "chainId": 11155111,
+          "uid": "0x1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809"
+        }
+      }
+    ]
+  },
+  "documents": [
+    {
+      "type": "epc-report",
+      "sha256": "0x9b74c9897bac770ffc029102a200c5de9b74c9897bac770ffc029102a200c5de",
+      "issuerRole": "ASSESSOR",
+      "date": "2019-05-14",
+      "storage": "private"
+    }
+  ],
+  "provenance": {
+    "sources": [
+      {
+        "name": "BAG",
+        "retrievedAt": "2026-11-03T10:15:00Z",
+        "recordHash": "0x2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
+      },
+      {
+        "name": "EP-online",
+        "retrievedAt": "2026-11-03T10:15:04Z",
+        "recordHash": "0xfcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9"
+      }
+    ],
+    "generatedAt": "2026-11-03T10:16:00Z"
+  },
+  "attributes": [
+    {
+      "trait_type": "Energy label",
+      "value": "C"
+    },
+    {
+      "trait_type": "Construction year",
+      "value": 1962
+    }
+  ]
+}

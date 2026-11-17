@@ -1,0 +1,156 @@
+{
+  "@context": {
+    "@vocab": "https://w3id.org/dbl-dnft/vocab#",
+    "dbl": "https://w3id.org/dbl-dnft/vocab#",
+    "bot": "https://w3id.org/bot#",
+    "ifc": "https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2_TC1/OWL#",
+    "schema": "https://schema.org/",
+    "prov": "http://www.w3.org/ns/prov#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "name": "schema:name",
+    "description": "schema:description",
+    "image": {
+      "@id": "schema:image",
+      "@type": "@id"
+    },
+    "schemaVersion": "schema:schemaVersion",
+    "manufacturer": "schema:manufacturer",
+    "productName": "schema:model",
+    "productionDate": {
+      "@id": "schema:productionDate",
+      "@type": "xsd:date"
+    },
+    "gtin": "schema:gtin",
+    "serialNumber": "schema:serialNumber",
+    "constructionYear": {
+      "@id": "dbl:constructionYear",
+      "@type": "xsd:gYear"
+    },
+    "registeredOn": {
+      "@id": "dbl:registeredOn",
+      "@type": "xsd:date"
+    },
+    "validUntil": {
+      "@id": "dbl:validUntil",
+      "@type": "xsd:date"
+    },
+    "issuedOn": {
+      "@id": "dbl:issuedOn",
+      "@type": "xsd:date"
+    },
+    "assessedOn": {
+      "@id": "dbl:assessedOn",
+      "@type": "xsd:date"
+    },
+    "date": {
+      "@id": "dbl:date",
+      "@type": "xsd:date"
+    },
+    "retrievedAt": {
+      "@id": "prov:generatedAtTime",
+      "@type": "xsd:dateTime"
+    },
+    "generatedAt": {
+      "@id": "dbl:generatedAt",
+      "@type": "xsd:dateTime"
+    },
+    "sources": "prov:wasDerivedFrom",
+    "previousCid": {
+      "@id": "prov:wasRevisionOf",
+      "@type": "@id"
+    },
+    "bsddUri": {
+      "@id": "rdfs:seeAlso",
+      "@type": "@id"
+    },
+    "epdUri": {
+      "@id": "dbl:epd",
+      "@type": "@id"
+    },
+    "uri": {
+      "@id": "dbl:uri",
+      "@type": "@id"
+    },
+    "attributes": null
+  },
+  "@id": "eip155:11155111/erc721:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512/7",
+  "@type": [
+    "bot:Element",
+    "ifc:IfcWindow"
+  ],
+  "schemaVersion": "0.2.0",
+  "name": "Timber window frame W-03",
+  "description": "Reclaimable softwood window, demo record (synthetic values).",
+  "identifiers": {
+    "componentUid": "3f6c2b9e-8a41-4d7e-9c0b-2e5f7a1d4c68",
+    "ifcGlobalId": "2O2Fr$t4X7Zf8NOew3FLOH",
+    "physicalTag": "QR-W03-0363100012345678"
+  },
+  "classification": {
+    "ifcClass": "IfcWindow",
+    "nlsfbCode": "31.2"
+  },
+  "product": {
+    "productName": "Softwood casement window 1200x1500",
+    "manufacturer": "Example Kozijnen B.V.",
+    "productionDate": "2004-09-01",
+    "dimensionsMm": {
+      "length": 1200,
+      "width": 114,
+      "height": 1500
+    },
+    "massKg": 48,
+    "materials": [
+      {
+        "material": "softwood",
+        "massKg": 21,
+        "recycledContentPct": 0
+      },
+      {
+        "material": "insulating glass (HR++)",
+        "massKg": 25,
+        "recycledContentPct": 0
+      },
+      {
+        "material": "steel fittings",
+        "massKg": 2,
+        "recycledContentPct": 30
+      }
+    ]
+  },
+  "environmental": {
+    "gwpA1A3KgCO2e": 62.4,
+    "dataType": "generic"
+  },
+  "circularity": {
+    "connectionType": "screwed",
+    "designedForDisassembly": false,
+    "reusePotential": "medium",
+    "technicalServiceLifeYears": 40
+  },
+  "condition": {
+    "nen2767Score": 3,
+    "assessedOn": "2026-11-10",
+    "attestationRef": {
+      "chainId": 11155111,
+      "uid": "0x7d865e959b2466918c9863afca942d0fb89d7c9ac0c99bafc3749504ded97730"
+    }
+  },
+  "dpp": {
+    "status": "expected"
+  },
+  "provenance": {
+    "sources": [
+      {
+        "name": "IFC model",
+        "retrievedAt": "2026-11-04T09:00:00Z"
+      },
+      {
+        "name": "OKOBAUDAT",
+        "retrievedAt": "2026-11-04T09:02:00Z"
+      }
+    ],
+    "generatedAt": "2026-11-04T09:05:00Z"
+  }
+}

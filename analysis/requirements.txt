@@ -1,0 +1,9 @@
+pandas
+pyarrow
+lxml
+matplotlib
+jsonschema
+requests
+shapely
+ipykernel
+nbstripout
