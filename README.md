@@ -1,13 +1,12 @@
-# Governance-Aware Dynamic NFTs for Circular Real Estate
+# Using Dynamic NFTs for Circular Real Estate
 
-Research prototype of tokenised building records for the **use and end-of-life phases** of buildings.
+Research prototype of tokenized building records for the **use and end-of-life phases** of buildings.
 One building = one ERC-721 token, one dwelling = one unit token, one building component = one component token,
 all linked. Records change only through attestations by accountable parties (assessor, notary, municipality,
 reclaim company), and a governance module encodes which consents each lifecycle action requires.
 
 This work specifies, implements and tests the dynamic-NFT layer of the hybrid framework of
-Kerimzhanova and Dounas (EC3 2026). It covers the phase between design-stage digital twins
-(e.g. CryptoTwin1) and second-life material marketplaces (e.g. TRACE).
+Kerimzhanova and Dounas (2026). It covers the phase between design-stage and second-life material marketplaces.
 
 > **Status (November 2026):** research prototype, not audited. Do not use in production.
 > Governance rules are configurable and illustrative; they are not a legal analysis of any jurisdiction.
@@ -108,11 +107,6 @@ contain only public registry data (BAG identifiers and attributes, energy labels
 | Neighbourhood replay against the 1 Nov registry | 0 mismatches; 8 labels expired without a registry event |
 | Buildings needing a new passport version | 13 of 329 |
 
-## Not yet included
-
-- Converter from passports to schema-valid token metadata with real IPFS CIDs
-- On-chain replay of the October events and gas figures with full-length CIDs
-- Bridges to CryptoTwin1 and TRACE (described in the paper, not implemented)
 
 ## Citation
 
