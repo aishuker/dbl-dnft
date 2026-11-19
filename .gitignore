@@ -27,3 +27,6 @@ broadcast/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# ---------- Local screenshots ----------
+screenshots/
