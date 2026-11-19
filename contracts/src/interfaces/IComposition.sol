@@ -17,8 +17,13 @@ interface IComposition {
     error AlreadyAttached(uint256 componentId, uint256 propertyId);
     error NotAttached(uint256 componentId);
     error BadReceiver(address to);
+    error NotComponentHolder(uint256 componentId, address account);
+    error NoHolderConsent(uint256 componentId, uint256 propertyId);
+
+    event ComponentOffered(uint256 indexed componentId, uint256 indexed propertyId, address indexed holder);
 
     function approveInstaller(uint256 propertyId, address installer, uint64 until) external;
+    function offerComponent(uint256 componentId, uint256 propertyId) external;
     function attach(uint256 componentId, uint256 propertyId) external;
     function mintInstalled(uint256 propertyId, string calldata uid, string calldata cid) external returns (uint256);
     function detach(uint256 componentId, address to) external;

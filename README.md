@@ -34,7 +34,8 @@ analysis/                  Python: registry data, passports, EP-online analysis
 | `AttestationHub` | The only way a record changes: role-based attestations (energy label, permit, demolition permit, inspection) with a validity date evaluated at read time; replacements supersede earlier attestations; revocation; batches anchored as one Merkle root with per-building metadata updates. |
 | `ComponentToken` | One ERC-721 token per reclaimable component (window, beam, door, ...). |
 | `Composition` | Links components to buildings or units. Installed components are held in custody; control follows the owner of the parent; attaching needs the owner's and the holder's consent; surveyors can record components of existing buildings. |
-| `GovernanceModule` | Rule table per action (weighted majority or all owners, optional occupant consent, override authority); proposals with share-weighted votes snapshotted at creation; overrides by a legal authority; each approval used once. |
+| `GovernanceModule` | Rule table per action (weighted majority or all owners, optional occupant consent, override authority); proposals with share-weighted votes snapshotted at creation; overrides by a legal authority; each approval used once and only within an execution window. |
+| `SaleEscrow` | Optional sale path with a payment token: the notary opens a sale, the seller accepts, buyer and bank deposit, and one transaction moves the property token, the price and the fee. Cancelled or expired sales refund every depositor. `mocks/MockEMT` is a stand-in euro token. |
 
 Built with Solidity 0.8.24, OpenZeppelin Contracts v5.1.0 and Foundry. Only final token standards are used.
 
@@ -58,6 +59,8 @@ forge test --gas-report                           # gas per function
 | `GovernanceModule.t.sol` | 23 | Majority and unanimity rules, refusal and court override, occupant consent, vote transfer on sale, rule snapshots |
 | `Lifecycle.t.sol` | 12 | Scenario S3: demolition with a refusing owner, end to end |
 | `Scenarios.t.sol` | 4 | Scenario S1 (sale of a unit) and S2 (splitting a building, shifting voting weights) |
+| `Hardening.t.sol` | 16 | Regression tests: holder consent bound to one property, no zero-share units, approvals expire, batch attestations anchored as current |
+| `SaleEscrow.t.sol` | 19 | Atomic settlement with a payment token, refunds, deadlines, coexistence with the notary-gated path |
 | `Invariants.t.sol` | 6 | Random action sequences (256 runs × 500 calls): custody ⇔ parent, consistent parent/child records, constant shares, valid properties, no theft from custody |
 
 ### Deployment order
@@ -66,6 +69,7 @@ forge test --gas-report                           # gas per function
 2. `registry.setLinks(governance, hub, composition)` and `componentToken.setComposition(composition)`.
 3. Grant roles: registry `UPDATER_ROLE` → hub; governance `EXECUTOR_ROLE` → registry; component `MINTER_ROLE` → composition;
    plus oracle, notary, assessor, municipality, surveyor and legal-authority roles. In a real deployment the admin is a consortium multisig.
+4. Optional payment path: deploy `SaleEscrow`, grant it the registry's `NOTARY_ROLE`, and grant notaries its own `NOTARY_ROLE`.
 
 See `setUp()` in `test/Lifecycle.t.sol` for a complete example.
 

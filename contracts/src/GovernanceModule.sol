@@ -33,6 +33,8 @@ contract GovernanceModule is AccessControl, IGovernanceModule {
     mapping(uint256 => mapping(uint256 => uint32)) private _share;    // proposal => voter token => share (snapshot)
     mapping(uint256 => mapping(uint256 => Vote)) private _votes;      // proposal => voter token => vote
     uint256 public proposalCount;
+    /// @notice How long after the voting deadline (or after an override) an approval can still be carried out.
+    uint64 public executionWindow = 180 days;
 
     constructor(address admin, IPropertyRegistry registry_, IAttestationHub hub_) {
         registry = registry_;
@@ -56,6 +58,12 @@ contract GovernanceModule is AccessControl, IGovernanceModule {
 
     function ruleOf(bytes32 action) external view returns (RuleConfig memory) {
         return _rules[action];
+    }
+
+    /// @notice Applies to proposals created (and overrides given) from now on.
+    function setExecutionWindow(uint64 window) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        executionWindow = window;
+        emit ExecutionWindowSet(window);
     }
 
     // ------------------------------------------------------------------ proposals
@@ -101,6 +109,7 @@ contract GovernanceModule is AccessControl, IGovernanceModule {
         p.proposer = msg.sender;
         p.createdAt = uint64(block.timestamp);
         p.deadline = uint64(block.timestamp) + votingPeriod;
+        p.expiresAt = p.deadline + executionWindow;
         p.totalShares = total;
         p.voterCount = unitIds.length == 0 ? 1 : uint32(unitIds.length);
         p.rule = rule;
@@ -133,6 +142,7 @@ contract GovernanceModule is AccessControl, IGovernanceModule {
         if (p.rule.overrideRole == bytes32(0)) revert NoOverridePossible(proposalId);
         if (!hasRole(p.rule.overrideRole, msg.sender)) revert NotOverrideAuthority(proposalId, msg.sender);
         p.overridden = true;
+        p.expiresAt = uint64(block.timestamp) + executionWindow;       // the court's decision starts its own window
         emit Overridden(proposalId, msg.sender, evidenceHash);
     }
 
@@ -149,6 +159,7 @@ contract GovernanceModule is AccessControl, IGovernanceModule {
     function isApproved(uint256 proposalId) public view returns (bool) {
         Proposal storage p = _proposals[proposalId];
         if (p.createdAt == 0 || p.executed) return false;
+        if (block.timestamp >= p.expiresAt) return false;              // approvals do not stay usable for ever
         if (p.overridden) return true;
 
         bool ownersOk = p.rule.rule == Rule.ALL_OWNERS

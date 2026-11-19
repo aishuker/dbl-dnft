@@ -30,6 +30,8 @@ contract AttestationHub is AccessControl, IAttestationHub {
     mapping(bytes32 => Attestation) private _attestations;                // uid => attestation
     mapping(uint256 => mapping(bytes32 => bytes32)) private _current;     // token => kind => current uid
     mapping(bytes32 => Batch) private _batches;                           // batchId => batch
+    mapping(bytes32 => bytes32) public batchOf;                           // uid => batch it was anchored from (0 = single)
+    mapping(bytes32 => mapping(bytes32 => bytes32)) private _anchored;    // batchId => leaf => uid
     uint256 private _nonce;                                               // makes every uid unique
 
     constructor(address admin, IPropertyRegistry registry_) {
@@ -103,6 +105,34 @@ contract AttestationHub is AccessControl, IAttestationHub {
         emit BatchAttested(batchId, kind, msg.sender, root, leafCount, moves.length);
     }
 
+    /// @notice Makes one attestation of a batch the current attestation of its token, so that it supersedes the
+    ///         previous one and counts for isCurrentValid (e.g. a demolition permit issued in a batch).
+    ///         Anyone can call it with a valid proof; the issuer and date are those of the batch.
+    ///         A batch attestation cannot displace an attestation issued after the batch, nor be anchored twice.
+    function anchorFromBatch(bytes32 batchId, uint256 tokenId, bytes32 dataHash, uint64 validUntil,
+                             bytes32[] calldata proof) external returns (bytes32 uid)
+    {
+        Batch storage b = _batches[batchId];
+        if (b.issuer == address(0)) revert UnknownBatch(batchId);
+        if (b.revoked) revert AlreadyRevoked(batchId);
+        _requireNotDemolished(tokenId);
+        bytes32 leaf = leafOf(tokenId, b.kind, dataHash, validUntil);
+        if (!MerkleProof.verifyCalldata(proof, b.root, leaf)) revert InvalidProof(batchId);
+        if (_anchored[batchId][leaf] != bytes32(0)) revert AlreadyAnchored(_anchored[batchId][leaf]);
+
+        bytes32 previous = _current[tokenId][b.kind];
+        if (previous != bytes32(0) && _attestations[previous].issuedAt > b.issuedAt) {
+            revert OlderThanCurrent(batchId, previous);
+        }
+        uid = keccak256(abi.encode(block.chainid, address(this), ++_nonce));
+        _attestations[uid] = Attestation(tokenId, b.kind, dataHash, b.issuer, b.issuedAt, validUntil, previous, false);
+        _current[tokenId][b.kind] = uid;
+        batchOf[uid] = batchId;
+        _anchored[batchId][leaf] = uid;
+        emit Attested(uid, tokenId, b.kind, b.issuer, dataHash, validUntil, previous, "");
+        emit AnchoredFromBatch(uid, batchId, tokenId);
+    }
+
     function revokeBatch(bytes32 batchId) external {
         Batch storage b = _batches[batchId];
         if (b.issuer == address(0)) revert UnknownBatch(batchId);
@@ -130,7 +160,8 @@ contract AttestationHub is AccessControl, IAttestationHub {
     /// @notice Not revoked and not expired. Superseded attestations stay valid as history; use isCurrentValid.
     function isValid(bytes32 uid) public view returns (bool) {
         Attestation storage a = _attestations[uid];
-        return a.issuer != address(0) && !a.revoked && _notExpired(a.validUntil);
+        return a.issuer != address(0) && !a.revoked && _notExpired(a.validUntil)
+            && !_batches[batchOf[uid]].revoked;                           // revoking a batch covers what was anchored from it
     }
 
     /// @notice Does the token currently hold a valid attestation of this kind (e.g. a valid energy label)?
@@ -143,6 +174,8 @@ contract AttestationHub is AccessControl, IAttestationHub {
         return keccak256(bytes.concat(keccak256(abi.encode(tokenId, kind, dataHash, validUntil))));
     }
 
+    /// @notice Proves that an attestation was issued in a batch and is neither revoked nor expired.
+    ///         It does not prove that it is still the current one: use anchorFromBatch + isCurrentValid for that.
     function isValidInBatch(bytes32 batchId, uint256 tokenId, bytes32 dataHash, uint64 validUntil,
                             bytes32[] calldata proof) external view returns (bool) {
         Batch storage b = _batches[batchId];

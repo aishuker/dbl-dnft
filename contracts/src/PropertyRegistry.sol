@@ -40,6 +40,7 @@ contract PropertyRegistry is ERC721, AccessControl, IERC4906, IPropertyRegistry 
     /// @notice Connects the other contracts (they need the registry's address first, so this is set afterwards).
     function setLinks(address governance_, address hub_, address composition_) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (address(governance) != address(0)) revert LinksAlreadySet();
+        if (governance_ == address(0) || hub_ == address(0) || composition_ == address(0)) revert ZeroAddress();
         governance = IGovernanceModule(governance_);
         hub = IAttestationHub(hub_);
         composition = IComposition(composition_);
@@ -71,6 +72,7 @@ contract PropertyRegistry is ERC721, AccessControl, IERC4906, IPropertyRegistry 
         if (_ownerOf(buildingId_) == address(0)) revert UnknownToken(buildingId_);
         if (_props[buildingId_].kind != Kind.BUILDING) revert NotABuilding(buildingId_);
         if (_props[buildingId_].status != Status.ACTIVE) revert WrongStatus(buildingId_, _props[buildingId_].status);
+        if (share == 0) revert ZeroShare();      // a unit without a share could neither vote nor be checked at demolition
         id = unitId(bagVboId);
         _props[id] = Property(Kind.UNIT, Status.ACTIVE, buildingId_, share, cid);
         _totalShares[buildingId_] += share;      // lets governance check that a vote covers all units

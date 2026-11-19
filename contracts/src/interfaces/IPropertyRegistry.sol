@@ -34,6 +34,8 @@ interface IPropertyRegistry {
     error TransferNotAuthorised(uint256 tokenId, address to);
     error LinksAlreadySet();
     error LinksNotSet();
+    error ZeroAddress();
+    error ZeroShare();
     error ProposalMismatch(uint256 proposalId, uint256 buildingId);
     error NotOwnerOrProposer(uint256 buildingId, address account);
     error MissingDemolitionPermit(uint256 buildingId);
