@@ -24,6 +24,7 @@ contract ComponentToken is ERC721, AccessControl, IERC4906, IComponentToken {
     /// @notice Set once at deployment.
     function setComposition(address composition_) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (composition != address(0)) revert CompositionAlreadySet();
+        if (composition_ == address(0)) revert ZeroAddress();
         composition = composition_;
         emit CompositionSet(composition_);
     }

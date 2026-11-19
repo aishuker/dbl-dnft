@@ -17,7 +17,7 @@ Kerimzhanova and Dounas (2026). It covers the phase between design-stage and sec
 contracts/                 Solidity smart contracts (Foundry)
   src/                     the five contracts
   src/interfaces/          their interfaces
-  test/                    unit, scenario and invariant tests
+  test/                    unit, scenario, invariant and symbolic tests
 analysis/                  Python: registry data, passports, EP-online analysis
   notebooks/               02_neighbourhood.ipynb, 03_ep_online_month.ipynb
   schemas/                 JSON Schemas + JSON-LD context for building and component metadata
@@ -61,7 +61,20 @@ forge test --gas-report                           # gas per function
 | `Scenarios.t.sol` | 4 | Scenario S1 (sale of a unit) and S2 (splitting a building, shifting voting weights) |
 | `Hardening.t.sol` | 16 | Regression tests: holder consent bound to one property, no zero-share units, approvals expire, batch attestations anchored as current |
 | `SaleEscrow.t.sol` | 19 | Atomic settlement with a payment token, refunds, deadlines, coexistence with the notary-gated path |
-| `Invariants.t.sol` | 6 | Random action sequences (256 runs × 500 calls): custody ⇔ parent, consistent parent/child records, constant shares, valid properties, no theft from custody |
+| `Invariants.t.sol` | 9 | Random action sequences (256 runs × 500 calls) including an attacker and paid sales: custody ⇔ parent, consistent parent/child records, constant shares, valid properties, no theft from custody, no pull through a standing approval, escrow money conserved, settlements complete |
+| `Symbolic.t.sol` | 5 | Symbolic proofs (Halmos, not run by `forge test`): no transfer without escrow, escrow transfer only to the named buyer, attach needs the holder's consent, unanimity needs every owner, settlement is all-or-nothing |
+
+Static analysis and symbolic checks (optional; Python 3.10+):
+
+```bash
+cd contracts
+python3 -m venv .venv && .venv/bin/pip install slither-analyzer halmos
+.venv/bin/slither . --filter-paths "lib|test"                # static analysis
+.venv/bin/halmos --match-contract SymbolicTest --solver-timeout-assertion 60000
+```
+
+Slither's remaining results were reviewed: the two "arbitrary from in transferFrom" hits are the `attach` and `settle`
+transfers, which require the holder's consent and the seller's acceptance; the others are timestamp comparisons and style notes.
 
 ### Deployment order
 

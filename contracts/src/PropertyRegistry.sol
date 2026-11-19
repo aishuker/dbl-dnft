@@ -148,8 +148,8 @@ contract PropertyRegistry is ERC721, AccessControl, IERC4906, IPropertyRegistry 
         }
         if (!hub.isCurrentValid(buildingId_, KIND_DEMOLITION_PERMIT)) revert MissingDemolitionPermit(buildingId_);
 
-        governance.markExecuted(proposalId);                             // reverts unless approved; used once
         _setStatus(buildingId_, Status.DECONSTRUCTION);
+        governance.markExecuted(proposalId);                             // reverts unless approved; used once
         emit DeconstructionStarted(buildingId_, proposalId, msg.sender);
     }
 

@@ -8,6 +8,7 @@ interface IComponentToken {
     event CompositionSet(address composition);
 
     error CompositionAlreadySet();
+    error ZeroAddress();
     error UseCompositionToInstall();
     error UnknownComponent(uint256 tokenId);
     error StaleVersion(uint256 tokenId);
