@@ -1,0 +1,64 @@
+{
+  "events": 71,
+  "event_days": 8,
+  "buildings_with_events": 7,
+  "event_types": {
+    "new_label": 64,
+    "replacement": 7
+  },
+  "per_message": {
+    "buildings": 329,
+    "moved_to_v2": 7,
+    "pointer_mismatches": 0,
+    "events": 71,
+    "provable_in_batch": 71,
+    "gas": {
+      "batch per message": {
+        "transactions": 71,
+        "gas": 9591979
+      }
+    }
+  },
+  "per_day": {
+    "buildings": 329,
+    "moved_to_v2": 7,
+    "pointer_mismatches": 0,
+    "events": 71,
+    "provable_in_batch": 71,
+    "units_before_anchoring": {
+      "units": 2638,
+      "match": 2571,
+      "with_label": 1621,
+      "expired_on_chain": 8,
+      "expired_in_registry": 8,
+      "mismatches": 67
+    },
+    "gas": {
+      "batch per day": {
+        "transactions": 8,
+        "gas": 1132130
+      }
+    }
+  },
+  "per_day_anchored": {
+    "buildings": 329,
+    "moved_to_v2": 7,
+    "pointer_mismatches": 0,
+    "units": {
+      "units": 2638,
+      "match": 2638,
+      "with_label": 1621,
+      "expired_on_chain": 8,
+      "expired_in_registry": 8,
+      "supersede_an_earlier_label": 6,
+      "mismatches": 0
+    },
+    "gas": {
+      "anchor label as current": {
+        "transactions": 71,
+        "gas": 17385151
+      }
+    }
+  },
+  "expiry_transactions": 0
+}

@@ -7,3 +7,4 @@ requests
 shapely
 ipykernel
 nbstripout
+web3

@@ -1,0 +1,15 @@
+,value
+events,71
+per_message_transactions,71
+per_message_gas,9591979
+per_day_transactions,8
+per_day_gas,1132130
+anchoring_transactions,71
+anchoring_gas,17385151
+pointer_mismatches_per_message,0
+pointer_mismatches_per_day,0
+events_provable_in_batch,71
+units_compared,2638
+unit_mismatches_before_anchoring,67
+unit_mismatches_after_anchoring,0
+labels_expired_without_transaction,8
