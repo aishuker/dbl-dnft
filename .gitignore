@@ -33,3 +33,6 @@ screenshots/
 
 # ---------- Local chain ----------
 contracts/deployments/31337.json
+contracts/out-variants/
+contracts/cache-variants/
+contracts/bench/

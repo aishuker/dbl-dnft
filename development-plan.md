@@ -49,7 +49,7 @@ A deploy script, a seeding script that puts the whole neighbourhood on a local c
 October 2026 EP-online events compared with passports v2. This is the first evaluation result for the paper
 and the data source for the prototype.
 
-### 4. Differential contract variants — next
+### 4. Differential contract variants — done
 
 Three designs for the building–component structure, run through the same scenarios so they can be compared
 on numbers and not on argument.
@@ -74,12 +74,10 @@ Measures:
 - Which token standards are final and which are drafts.
 - Lines of code and number of privileged roles, as rough measures of audit surface.
 
-Work items:
-
-1. A common test harness, so one scenario script runs against all three variants.
-2. Variant B.
-3. An adapter for variant C, unchanged apart from what the harness needs.
-4. A gas and property comparison table, written to `analysis/results/`.
+Delivered: one benchmark that all three variants implement (`contracts/variants-bench/`), variant B on RMRK's
+reference implementation, variant C unchanged as a submodule, and the comparison table in
+`analysis/results/variants_comparison.csv`. S2 turned out not to depend on the structure and is not compared.
+Lines of code and role counts were not tabulated.
 
 ### 5. Visual prototype and evaluation instrumentation
 
@@ -108,7 +106,6 @@ Work items:
 
 ## Order and dependencies
 
-- Step 4 needs nothing from step 5 and can start now.
 - Step 5 depends on step 3 (done). It depends on step 4 only if the prototype should show more than
   variant A; the default is to build it on variant A.
 - Mutation testing can run at any point and is best done before the contracts are frozen for the paper.

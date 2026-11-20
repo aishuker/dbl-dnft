@@ -1,6 +1,7 @@
 # Status
 
-As of 20 November 2026. Branch `contract-hardening`, three commits ahead of `main`, not pushed and not merged.
+As of 20 November 2026. Steps 1–3 are in pull request #1 (`contract-hardening`, open). Step 4 is on branch
+`contract-variants`, which builds on it.
 The plan this status refers to is in [development-plan.md](development-plan.md).
 
 | Step | State |
@@ -8,7 +9,7 @@ The plan this status refers to is in [development-plan.md](development-plan.md).
 | 1. Fix the contract flaws and pin them down with tests | Done (`279da9d`) |
 | 2. Double-check independently | Done except mutation testing and Aderyn (`9ef9f5c`) |
 | 3. Deploy, seed the neighbourhood, replay October 2026 | Done (`7085bbc`) |
-| 4. Differential contract variants | Not started |
+| 4. Differential contract variants | Done; results below |
 | 5. Visual prototype and evaluation instrumentation | Not started |
 
 ## What exists
@@ -50,6 +51,28 @@ energy labels, replays the 71 October label events and compares the chain with p
 
 Result files: `analysis/results/onchain_replay_summary.csv`, `onchain_replay.json`, `onchain_seed.json`.
 The seeded chain state is saved locally to `analysis/data/chain/state.json` (not in Git).
+
+## Design comparison (step 4)
+
+Three designs of the building–component structure, run through the same benchmark
+(`contracts/variants-bench/`, results in `analysis/results/variants_comparison.csv`).
+
+| | A custody (ours) | B ERC-7401 | C CryptoTwin |
+|---|---|---|---|
+| Sale with 200 components | 165,000 gas | 170,000 gas | 9,027,000 gas |
+| Record one existing component | 242,000 (1 tx) | 376,000 (2 tx) | 481,000 (batched) |
+| Install with both consents | 328,000 (3 tx) | 334,000 (2 tx) | 215,000 (2 tx) |
+| Link without the owner's consent | refused | pending list | possible |
+| Transfer without a notary | refused | refused | possible |
+| Installed component sold separately | refused | refused | possible; blocks the property's sale |
+
+- **A and B behave alike on cost and on the checks.** B needs one transaction fewer to install and one more to
+  record an existing component.
+- **B has two hazards of its own:** anyone can fill a property's 128-place pending list, and a proposal cleared
+  with `rejectAllChildren` leaves the component stranded.
+- **C's sale cost grows with the component count** (about 44,000 gas each) and its on-chain edges cost about
+  387,000 gas each. It has no sale gate and no owner consent for linking.
+- **C is licensed AGPL-3.0, this repository MIT.** C is referenced as a submodule and not copied.
 
 ## Flaws found and fixed in step 1
 
@@ -110,7 +133,9 @@ These are choices, not oversights, and each could become a discussion point in t
 2. **Zero-share units:** currently forbidden. Confirm, or say which BAG objects need a share of 0.
 3. **Batching versus anchoring:** should readers rely on Merkle proofs (cheap), or should every label be
    current on-chain (expensive)? The replay shows the trade-off; the design has to pick a default.
-4. **Merge:** `contract-hardening` is ready to be pushed and merged into `main` when you want.
+4. **Merge:** pull request #1 waits for review. `contract-variants` should be merged after it.
+5. **Which variant the prototype uses:** the default is A. B is close enough that the choice is about
+   standards (ERC-7401 is a final standard with a reference implementation) more than cost.
 
 ## Machine notes
 
