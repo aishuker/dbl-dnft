@@ -112,7 +112,7 @@ cd ../analysis && python -m replay.variants                      # writes result
 | Install with both consents | 328,000 (3) | 334,000 (2) | 215,000 (2) |
 | Remove | 99,000 (1) | 110,000 (1) | 73,000 (1) |
 | Record one component of an existing building | 242,000 (1) | 376,000 (2) | 481,000 (all in 1) |
-| Sale with 0 components | 165,000 (2) | 170,000 (2) | 155,000 (1) |
+| Sale with 0 components | 165,000 (2) | 170,000 (2) | 137,000 (1) |
 | Sale with 200 components | 165,000 (2) | 170,000 (2) | 9,027,000 (1) |
 | One on-chain graph edge (two-way) | – | – | 387,000 |
 
