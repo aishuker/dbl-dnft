@@ -216,3 +216,13 @@ To be added after publication.
 ## License
 
 Code: MIT (see `LICENSE`). Data sources keep their own licences.
+
+## Web prototype
+
+```bash
+scripts/prototype.sh
+```
+
+Starts the seeded chain and a web app at http://localhost:5173: the neighbourhood on a map, a role switcher,
+and scenarios S1–S3 in which each role is played by a person or by its script. Every action and every refusal
+is recorded per session. See [app/README.md](app/README.md).

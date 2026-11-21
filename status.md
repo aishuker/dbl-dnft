@@ -1,7 +1,7 @@
 # Status
 
-As of 20 November 2026. Steps 1–3 are in pull request #1 (`contract-hardening`, open). Step 4 is on branch
-`contract-variants`, which builds on it.
+As of 21 November 2026. Steps 1–3 are in pull request #1 (`contract-hardening`, open). Step 4 is on branch
+`contract-variants`, and the first iteration of step 5 on branch `prototype`; each builds on the one before.
 The plan this status refers to is in [development-plan.md](development-plan.md).
 
 | Step | State |
@@ -10,7 +10,7 @@ The plan this status refers to is in [development-plan.md](development-plan.md).
 | 2. Double-check independently | Done except mutation testing and Aderyn (`9ef9f5c`) |
 | 3. Deploy, seed the neighbourhood, replay October 2026 | Done (`7085bbc`) |
 | 4. Differential contract variants | Done; results below |
-| 5. Visual prototype and evaluation instrumentation | Not started |
+| 5. Visual prototype and evaluation instrumentation | First iteration done; see below |
 
 ## What exists
 
@@ -51,6 +51,25 @@ energy labels, replays the 71 October label events and compares the chain with p
 
 Result files: `analysis/results/onchain_replay_summary.csv`, `onchain_replay.json`, `onchain_seed.json`.
 The seeded chain state is saved locally to `analysis/data/chain/state.json` (not in Git).
+
+## Web prototype (step 5, first iteration)
+
+`scripts/prototype.sh` starts the seeded chain and the app (`app/`, see [app/README.md](app/README.md)).
+
+| Part | State |
+|---|---|
+| Map of the neighbourhood, coloured by energy label, status or own holdings | Done; 325 of 329 buildings have a shape |
+| Role switcher over 20 accounts; 28 actions, each defined once | Done |
+| Building view: record, units, attestations, components, decisions, both sale paths | Done |
+| Scenarios S1, S1-paid, S2, S3 with a person or a script per role, switchable at every step | Done |
+| Session record: actions, refusals with reasons, what was looked at; CSV and JSONL export | Done |
+| Reset to the seeded state per session; chain clock that can be moved forward | Done |
+| Headless run with every role scripted (`npm run sim`) | Done; all four scenarios finish |
+| 3D component view from IFC | Not started |
+| Automated tests of the app | None; checked by the headless runs and by hand in a browser |
+
+Checked in a browser: S3 with one role played by hand and the rest scripted, session reset, and moving the
+clock ten years (every label expires without a transaction). S1, S1-paid and S2 were run headless only.
 
 ## Design comparison (step 4)
 
@@ -128,14 +147,16 @@ These are choices, not oversights, and each could become a discussion point in t
 
 ## Decisions waiting for you
 
-1. **Evaluation format:** hands-on role play by participants, or a guided walkthrough by the researcher?
-   This shapes the web prototype.
+1. **Session set-up:** one shared screen with the role switcher, or one laptop per role (`--lan`)? Both work;
+   the choice affects room set-up and how the record is read.
 2. **Zero-share units:** currently forbidden. Confirm, or say which BAG objects need a share of 0.
 3. **Batching versus anchoring:** should readers rely on Merkle proofs (cheap), or should every label be
    current on-chain (expensive)? The replay shows the trade-off; the design has to pick a default.
 4. **Merge:** pull request #1 waits for review. `contract-variants` should be merged after it.
-5. **Which variant the prototype uses:** the default is A. B is close enough that the choice is about
-   standards (ERC-7401 is a final standard with a reference implementation) more than cost.
+5. **Which buildings get an IFC model** for the 3D component view.
+
+Decided on 21 November 2026: sessions are hands-on, with a script per role that can take over any role; the
+prototype uses variant A, and variants B and C are kept for a second paper.
 
 ## Machine notes
 
