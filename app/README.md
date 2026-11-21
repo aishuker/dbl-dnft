@@ -3,6 +3,8 @@
 A map of the 329 buildings on a local chain, a role switcher, and scenarios in which each role is played by a
 person or by its script. Research prototype for stakeholder sessions; variant A of the contracts.
 
+New here? Start with the step-by-step [GUIDE.md](GUIDE.md).
+
 ## Start
 
 ```bash
