@@ -26,6 +26,8 @@ contract Composition is AccessControl, IComposition {
     mapping(uint256 => EnumerableSet.UintSet) private _children;              // property => components
     // property => owner who approved => installer => valid until
     mapping(uint256 => mapping(address => mapping(address => uint64))) public installerUntil;
+    // component => holder who offered it => property (0 = none); lapses when the component changes hands
+    mapping(uint256 => mapping(address => uint256)) public offeredTo;
 
     constructor(address admin, IPropertyRegistry registry_, IComponentToken components_) {
         registry = registry_;
@@ -41,14 +43,29 @@ contract Composition is AccessControl, IComposition {
         emit InstallerApproved(propertyId, owner, installer, until);
     }
 
+    /// @notice The holder of a component names the one property it may be installed in (0 = withdraw the offer).
+    ///         Needed when somebody else (the property owner or their installer) calls attach.
+    function offerComponent(uint256 componentId, uint256 propertyId) external {
+        address holder = IERC721(address(components)).ownerOf(componentId);
+        if (msg.sender != holder) revert NotComponentHolder(componentId, msg.sender);
+        offeredTo[componentId][holder] = propertyId;
+        emit ComponentOffered(componentId, propertyId, holder);
+    }
+
     // ------------------------------------------------------------------ attach (installation)
     /// @notice The component holder must first approve this contract (ERC-721 approve / setApprovalForAll).
+    ///         That approval alone is not consent to any particular property: either the holder calls attach,
+    ///         or the holder has offered the component to exactly this property.
     function attach(uint256 componentId, uint256 propertyId) external {
         _requireStatus(propertyId, false);
         if (!_canInstall(propertyId, msg.sender)) revert NotAuthorisedToInstall(propertyId, msg.sender);
         if (_parent[componentId] != 0) revert AlreadyAttached(componentId, _parent[componentId]);
 
         address holder = IERC721(address(components)).ownerOf(componentId);
+        if (msg.sender != holder && offeredTo[componentId][holder] != propertyId) {
+            revert NoHolderConsent(componentId, propertyId);
+        }
+        delete offeredTo[componentId][holder];
         _link(componentId, propertyId);
         IERC721(address(components)).transferFrom(holder, address(this), componentId);   // reverts without approval
         emit Attached(componentId, propertyId, msg.sender);

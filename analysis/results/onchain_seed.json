@@ -1,0 +1,23 @@
+{
+  "buildings": 329,
+  "units": 2638,
+  "labels": 1556,
+  "gas": {
+    "seed: grant role": {
+      "transactions": 10,
+      "gas": 514984
+    },
+    "seed: mint building": {
+      "transactions": 329,
+      "gas": 44932649
+    },
+    "seed: mint unit": {
+      "transactions": 2638,
+      "gas": 553714352
+    },
+    "seed: attest current label": {
+      "transactions": 1556,
+      "gas": 294183832
+    }
+  }
+}

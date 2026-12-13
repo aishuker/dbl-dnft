@@ -10,6 +10,10 @@ import {GovernanceModule} from "../src/GovernanceModule.sol";
 import {IPropertyRegistry} from "../src/interfaces/IPropertyRegistry.sol";
 import {IAttestationHub} from "../src/interfaces/IAttestationHub.sol";
 import {IComponentToken} from "../src/interfaces/IComponentToken.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SaleEscrow} from "../src/SaleEscrow.sol";
+import {MockEMT} from "../src/mocks/MockEMT.sol";
+import {ISaleEscrow} from "../src/interfaces/ISaleEscrow.sol";
 
 /// Performs random but realistic actions. Calls that the contracts refuse simply revert and are skipped;
 /// the point is that no sequence of calls can break the invariants.
@@ -29,6 +33,22 @@ contract Handler is Test {
     uint256 public saleOk;
     uint256 public surveyOk;
     uint256 public theftOk;              // must stay 0
+    uint256 public pullOk;               // must stay 0
+    uint256 public offerOk;
+
+    SaleEscrow public escrow;
+    MockEMT public eur;
+    address public bank;
+    uint256 public paidIn;               // payment tokens deposited into the escrow
+    uint256 public paidOut;              // paid out at settlement or refunded
+    uint256 public paidSaleOk;
+    uint256 public refundOk;
+    uint256 public badSettlement;        // must stay 0
+
+    function setPayment(SaleEscrow escrow_, MockEMT eur_, address bank_) external {
+        require(address(escrow) == address(0), "set once");           // the fuzzer must not rewire the handler
+        escrow = escrow_; eur = eur_; bank = bank_;
+    }
 
     constructor(PropertyRegistry reg_, ComponentToken comp_, Composition cmp_, address notary_, address surveyor_,
                 address[] memory actors_, uint256[] memory properties_, uint256[] memory components_) {
@@ -99,6 +119,105 @@ contract Handler is Test {
         try comp.transferFrom(holder, thief, c) { if (holder == address(cmp)) theftOk++; } catch {}
     }
 
+    /// The holder has approved the Composition contract (a pending installation); the owner of some property,
+    /// who is not the holder and got no offer, tries to pull the component into it: must always fail.
+    function pull(uint256 cSeed, uint256 pSeed) external {
+        calls++;
+        uint256 c = components[cSeed % components.length];
+        uint256 p = properties[pSeed % properties.length];
+        if (cmp.parentOf(c) != 0) return;
+        address holder = comp.ownerOf(c);
+        address owner = reg.ownerOf(p);
+        if (owner == holder || cmp.offeredTo(c, holder) == p) return;
+        vm.prank(holder);
+        comp.setApprovalForAll(address(cmp), true);
+        vm.prank(owner);
+        try cmp.attach(c, p) { pullOk++; } catch {}
+    }
+
+    /// The other installation route: the holder offers the component to a property, its owner attaches it.
+    function offerAndAttach(uint256 cSeed, uint256 pSeed) external {
+        calls++;
+        uint256 c = components[cSeed % components.length];
+        uint256 p = properties[pSeed % properties.length];
+        if (cmp.parentOf(c) != 0) return;
+        address holder = comp.ownerOf(c);
+        vm.startPrank(holder);
+        comp.approve(address(cmp), c);
+        cmp.offerComponent(c, p);
+        vm.stopPrank();
+        vm.prank(reg.ownerOf(p));
+        try cmp.attach(c, p) { offerOk++; } catch {}
+    }
+
+    // ---------------------------------------------------------------- sale with a payment token
+    function openPaid(uint256 pSeed, uint256 buyerSeed, uint256 price) external {
+        calls++;
+        uint256 p = properties[pSeed % properties.length];
+        address buyer = actors[buyerSeed % actors.length];
+        price = bound(price, 1, 1_000_000_00);
+        vm.prank(notary);
+        try escrow.openSale(p, buyer, IERC20(address(eur)), price, price / 50, keccak256("psa"),
+                            uint64(block.timestamp + 10 days)) {
+            address seller = reg.ownerOf(p);
+            vm.startPrank(seller);
+            reg.approve(address(escrow), p);
+            escrow.acceptSale(escrow.saleCount());
+            vm.stopPrank();
+        } catch {}
+    }
+
+    function fundPaid(uint256 saleSeed, uint256 fromSeed, uint256 amount, bool full) external {
+        calls++;
+        uint256 n = escrow.saleCount();
+        if (n == 0) return;
+        uint256 id = 1 + saleSeed % n;
+        ISaleEscrow.Sale memory s = escrow.getSale(id);
+        uint256 open = s.price + s.fee - s.funded;
+        amount = full ? open : bound(amount, 0, open + 1);            // open + 1: an overfunding attempt
+        address from = actors[fromSeed % actors.length];
+        vm.prank(bank);
+        eur.mint(from, amount);
+        vm.startPrank(from);
+        eur.approve(address(escrow), amount);
+        try escrow.deposit(id, amount) { paidIn += amount; } catch {}
+        vm.stopPrank();
+    }
+
+    function settlePaid(uint256 saleSeed) external {
+        calls++;
+        uint256 n = escrow.saleCount();
+        if (n == 0) return;
+        uint256 id = 1 + saleSeed % n;
+        ISaleEscrow.Sale memory s = escrow.getSale(id);
+        vm.prank(notary);
+        try escrow.settle(id, keccak256("deed")) {
+            paidSaleOk++;
+            paidOut += s.price + s.fee;
+            if (s.funded != s.price + s.fee || reg.ownerOf(s.tokenId) != s.buyer) badSettlement++;
+        } catch {}
+    }
+
+    function cancelPaid(uint256 saleSeed, uint256 bySeed) external {
+        calls++;
+        uint256 n = escrow.saleCount();
+        if (n == 0) return;
+        address by = bySeed % 3 == 0 ? notary : actors[bySeed % actors.length];
+        vm.prank(by);
+        try escrow.cancel(1 + saleSeed % n) {} catch {}
+    }
+
+    function refundPaid(uint256 saleSeed, uint256 whoSeed) external {
+        calls++;
+        uint256 n = escrow.saleCount();
+        if (n == 0) return;
+        uint256 id = 1 + saleSeed % n;
+        address who = actors[whoSeed % actors.length];
+        uint256 claim = escrow.depositOf(id, who);
+        vm.prank(who);
+        try escrow.refund(id) { paidOut += claim; refundOk++; } catch {}
+    }
+
     function warp(uint256 secs) external {
         calls++;
         vm.warp(block.timestamp + (secs % 3 days));
@@ -112,6 +231,9 @@ contract InvariantsTest is Test {
     Composition cmp;
     GovernanceModule gov;
     Handler handler;
+    SaleEscrow escrow;
+    MockEMT eur;
+    address bank     = makeAddr("bank");
 
     address admin    = makeAddr("admin");
     address oracle   = makeAddr("oracle");
@@ -156,7 +278,39 @@ contract InvariantsTest is Test {
         vm.stopPrank();
 
         handler = new Handler(reg, comp, cmp, notary, surveyor, actors, props, comps);
+
+        escrow = new SaleEscrow(admin, IPropertyRegistry(address(reg)));
+        eur = new MockEMT(admin);
+        vm.startPrank(admin);
+        reg.grantRole(reg.NOTARY_ROLE(), address(escrow));
+        escrow.grantRole(escrow.NOTARY_ROLE(), notary);
+        eur.grantRole(eur.ISSUER_ROLE(), bank);
+        vm.stopPrank();
+        handler.setPayment(escrow, eur, bank);
+
         targetContract(address(handler));
+    }
+
+    /// 6. An approval to the composition contract never lets another property owner pull a component.
+    function invariant_NoPullWithoutHolderConsent() public view {
+        assertEq(handler.pullOk(), 0);
+    }
+
+    /// 7. The escrow holds exactly what was deposited and not yet paid out or refunded: no money is created,
+    ///    lost or stuck beyond the claims of depositors.
+    function invariant_EscrowMoneyConserved() public view {
+        assertEq(eur.balanceOf(address(escrow)), handler.paidIn() - handler.paidOut());
+        uint256 claims;
+        for (uint256 id = 1; id <= escrow.saleCount(); id++) {
+            ISaleEscrow.Sale memory s = escrow.getSale(id);
+            if (s.state != ISaleEscrow.State.SETTLED) claims += s.funded;
+        }
+        assertEq(eur.balanceOf(address(escrow)), claims);
+    }
+
+    /// 8. Every settlement was fully funded and delivered the property token to the buyer.
+    function invariant_SettlementsAreComplete() public view {
+        assertEq(handler.badSettlement(), 0);
     }
 
     /// 1. A component is held by the composition contract if and only if it has a parent.
@@ -210,5 +364,8 @@ contract InvariantsTest is Test {
         emit log_named_uint("detach ok ", handler.detachOk());
         emit log_named_uint("sale ok   ", handler.saleOk());
         emit log_named_uint("survey ok ", handler.surveyOk());
+        emit log_named_uint("offer ok  ", handler.offerOk());
+        emit log_named_uint("paid sale ", handler.paidSaleOk());
+        emit log_named_uint("refund ok ", handler.refundOk());
     }
 }

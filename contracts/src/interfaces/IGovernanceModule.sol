@@ -30,6 +30,7 @@ interface IGovernanceModule {
         bool overridden;
         bool executed;
         RuleConfig rule;              // snapshot of the rule at creation
+        uint64 expiresAt;             // an approval (or override) can only be carried out before this time
     }
 
     // ---- events ----
@@ -39,6 +40,7 @@ interface IGovernanceModule {
     event Voted(uint256 indexed proposalId, uint256 indexed unitId, address indexed owner, Vote vote, uint32 share);
     event Overridden(uint256 indexed proposalId, address indexed authority, bytes32 evidenceHash);
     event Executed(uint256 indexed proposalId, address indexed executor);
+    event ExecutionWindowSet(uint64 window);
 
     // ---- errors ----
     error UnknownAction(bytes32 action);

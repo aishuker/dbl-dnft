@@ -50,6 +50,11 @@ interface IAttestationHub {
     error AlreadyRevoked(bytes32 id);
     error NotIssuerOrAdmin(bytes32 id, address account);
     error EmptyBatch();
+    error InvalidProof(bytes32 batchId);
+    error AlreadyAnchored(bytes32 uid);
+    error OlderThanCurrent(bytes32 batchId, bytes32 currentUid);
+
+    event AnchoredFromBatch(bytes32 indexed uid, bytes32 indexed batchId, uint256 indexed tokenId);
 
     // ---- configuration (admin) ----
     function configureKind(bytes32 kind, bytes32 role) external;
@@ -63,6 +68,9 @@ interface IAttestationHub {
     function attestBatch(bytes32 kind, bytes32 root, uint32 leafCount, MetadataMove[] calldata moves)
         external returns (bytes32 batchId);
     function revokeBatch(bytes32 batchId) external;
+    function anchorFromBatch(bytes32 batchId, uint256 tokenId, bytes32 dataHash, uint64 validUntil,
+                             bytes32[] calldata proof) external returns (bytes32 uid);
+    function batchOf(bytes32 uid) external view returns (bytes32 batchId);
 
     // ---- views ----
     function getAttestation(bytes32 uid) external view returns (Attestation memory);

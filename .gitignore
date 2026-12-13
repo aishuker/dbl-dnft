@@ -27,3 +27,9 @@ broadcast/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# ---------- Local screenshots ----------
+screenshots/
+
+# ---------- Local chain ----------
+contracts/deployments/31337.json
