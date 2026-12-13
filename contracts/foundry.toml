@@ -3,7 +3,7 @@ src = "src"
 out = "out"
 libs = ["lib"]
 script = "script"
-fs_permissions = [{ access = "read-write", path = "./deployments" }]
+fs_permissions = [{ access = "read-write", path = "./deployments" }, { access = "read-write", path = "./bench" }]
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
 solc_version = "0.8.24"
@@ -13,7 +13,17 @@ optimizer_runs = 200
 remappings = [
   "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
   "forge-std/=lib/forge-std/src/",
+  "@rmrk/=lib/rmrk-evm/contracts/RMRK/",
+  "cryptotwin/=lib/CryptoTwin1/contracts/src/",
 ]
 
 [fuzz]
 runs = 256
+
+# Design comparison (variants-bench/): CryptoTwin's contract only compiles through the IR pipeline, so all three
+# variants are built that way here.   FOUNDRY_PROFILE=variants forge test --isolate
+[profile.variants]
+test = "variants-bench"
+via_ir = true
+out = "out-variants"
+cache_path = "cache-variants"

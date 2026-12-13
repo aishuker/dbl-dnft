@@ -4,3 +4,9 @@
 [submodule "contracts/lib/openzeppelin-contracts"]
 	path = contracts/lib/openzeppelin-contracts
 	url = https://github.com/OpenZeppelin/openzeppelin-contracts
+[submodule "contracts/lib/rmrk-evm"]
+	path = contracts/lib/rmrk-evm
+	url = https://github.com/rmrk-team/evm
+[submodule "contracts/lib/CryptoTwin1"]
+	path = contracts/lib/CryptoTwin1
+	url = https://github.com/Adventurous-Systems/CryptoTwin1

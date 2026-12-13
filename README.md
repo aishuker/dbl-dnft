@@ -16,7 +16,9 @@ Kerimzhanova and Dounas (2026). It covers the phase between design-stage and sec
 ```
 contracts/                 Solidity smart contracts (Foundry)
   src/                     the contracts
+  src/variants/nestable/   variant B of the design comparison (ERC-7401)
   script/                  Deploy.s.sol: deploys and connects them
+  variants-bench/          one benchmark for three designs of the building–component structure
   src/interfaces/          their interfaces
   test/                    unit, scenario, invariant and symbolic tests
 scripts/local_chain.sh     local chain: deploy, seed the neighbourhood, replay October
@@ -89,6 +91,54 @@ transfers, which require the holder's consent and the seller's acceptance; the o
 
 `script/Deploy.s.sol` does steps 1, 2 and 4 and the contract-to-contract roles of step 3, and writes the addresses to
 `deployments/<chainId>.json`. See `setUp()` in `test/Lifecycle.t.sol` for a complete example with all roles.
+
+### Design comparison: three ways to link components to buildings
+
+| Variant | Design | Code |
+|---|---|---|
+| A | Custody: a separate contract holds installed components | `src/Composition.sol` (this repository) |
+| B | ERC-7401 nestable tokens: the property token owns its components | `src/variants/nestable/` on RMRK's reference implementation |
+| C | One ERC-998-style contract with on-chain graph edges | CryptoTwin's `BuildingGraphNFT`, unchanged (`lib/CryptoTwin1`) |
+
+```bash
+cd contracts && FOUNDRY_PROFILE=variants forge test --isolate    # writes bench/*.csv
+cd ../analysis && python -m replay.variants                      # writes results/variants_comparison.csv
+```
+
+| Gas (transactions) | A custody | B ERC-7401 | C CryptoTwin |
+|---|---|---|---|
+| Mint a property | 174,000 (1) | 169,000 (1) | 882,000 (1) |
+| Mint a loose component | 166,000 (1) | 166,000 (1) | 1,409,000 (2) |
+| Install with both consents | 328,000 (3) | 334,000 (2) | 215,000 (2) |
+| Remove | 99,000 (1) | 110,000 (1) | 73,000 (1) |
+| Record one component of an existing building | 242,000 (1) | 376,000 (2) | 481,000 (all in 1) |
+| Sale with 0 components | 165,000 (2) | 170,000 (2) | 137,000 (1) |
+| Sale with 200 components | 165,000 (2) | 170,000 (2) | 9,027,000 (1) |
+| One on-chain graph edge (two-way) | – | – | 387,000 |
+
+| Possible? | A | B | C |
+|---|---|---|---|
+| Take a component without its holder's consent | no | no | no |
+| Link a component to a property without the owner's consent | no | waits in a pending list | yes |
+| Transfer a property without a notary | no | no | yes |
+| Sell an installed component separately | no | no | yes, and the property's sale then fails |
+| Remove components while a sale is in escrow | no | no | yes (no escrow) |
+
+Points that the tables do not show:
+
+- **A and B keep the sale cost flat; in C it grows by about 44,000 gas per component**, because every component is
+  transferred. With a 30 M block gas limit that caps a sale near 670 components and a mint near 60 per transaction.
+- **C moves components only with `safeTransferFrom`.** A plain `transferFrom` moves the property and leaves all its
+  components with the seller.
+- **B's pending list is open to anyone.** Any contract can fill a property's 128 pending places, and honest proposals
+  fail until the owner clears the list. A component whose proposal is cleared with `rejectAllChildren` stays owned by
+  the property token without being listed; these contracts have no function to get it back.
+- **B hands over control before acceptance.** A proposed component already belongs to the property's owner.
+
+Limits of the comparison: all three are compiled through the IR pipeline (C needs it), so A's figures differ slightly
+from the gas report; gas is execution plus 21,000 per transaction, without calldata; B is a cut-down property token
+(no units, lifecycle or governance); in C a property is a project token with one building node. Scenario S2 (splitting,
+voting weights) is not compared: voting reads unit ownership and sits above all three structures.
 
 ### Local chain with the neighbourhood
 
@@ -166,3 +216,13 @@ To be added after publication.
 ## License
 
 Code: MIT (see `LICENSE`). Data sources keep their own licences.
+
+## Web prototype
+
+```bash
+scripts/prototype.sh
+```
+
+Starts the seeded chain and a web app at http://localhost:5173: the neighbourhood on a map, a role switcher,
+and scenarios S1–S3 in which each role is played by a person or by its script. Every action and every refusal
+is recorded per session. First-time users: [app/GUIDE.md](app/GUIDE.md). Structure: [app/README.md](app/README.md).

@@ -23,6 +23,8 @@ those claims visible to people who do not read Solidity.
 | Main prototype | A web app with a role switcher on a local chain, showing the 329 buildings on a map. |
 | Scripted scenarios | Automation scripts drive the same app and chain through scenarios S1–S3. |
 | Interface | React, not Streamlit. CryptoTwin's Python pipeline is used only to import IFC models. |
+| Evaluation format | Hands-on role play. Every role also has a script that can play it, at any step; with all roles scripted the same set-up is a simulation. |
+| Variant | The prototype and the first paper use variant A. Variants B and C are kept for a second paper. |
 
 ## Steps
 
@@ -49,7 +51,7 @@ A deploy script, a seeding script that puts the whole neighbourhood on a local c
 October 2026 EP-online events compared with passports v2. This is the first evaluation result for the paper
 and the data source for the prototype.
 
-### 4. Differential contract variants — next
+### 4. Differential contract variants — done
 
 Three designs for the building–component structure, run through the same scenarios so they can be compared
 on numbers and not on argument.
@@ -74,14 +76,15 @@ Measures:
 - Which token standards are final and which are drafts.
 - Lines of code and number of privileged roles, as rough measures of audit surface.
 
-Work items:
+Delivered: one benchmark that all three variants implement (`contracts/variants-bench/`), variant B on RMRK's
+reference implementation, variant C unchanged as a submodule, and the comparison table in
+`analysis/results/variants_comparison.csv`. S2 turned out not to depend on the structure and is not compared.
+Lines of code and role counts were not tabulated.
 
-1. A common test harness, so one scenario script runs against all three variants.
-2. Variant B.
-3. An adapter for variant C, unchanged apart from what the harness needs.
-4. A gas and property comparison table, written to `analysis/results/`.
+### 5. Visual prototype and evaluation instrumentation — first iteration done
 
-### 5. Visual prototype and evaluation instrumentation
+Built: the app, the scenarios with a person or script per role, the session record and the headless runs.
+Still to do: the 3D component view from IFC, and a pilot session to find what the first iteration gets wrong.
 
 **The app**
 
@@ -108,14 +111,14 @@ Work items:
 
 ## Order and dependencies
 
-- Step 4 needs nothing from step 5 and can start now.
-- Step 5 depends on step 3 (done). It depends on step 4 only if the prototype should show more than
-  variant A; the default is to build it on variant A.
+- Step 5 is built on variant A and depends only on step 3.
+- A simulation with decision rules per role builds on the role scripts of step 5: it replaces the fixed
+  script, not the actions or the record.
 - Mutation testing can run at any point and is best done before the contracts are frozen for the paper.
 
 ## Open decisions
 
-1. **Evaluation format:** hands-on role play or guided walkthrough. Needed before step 5 starts.
+1. **Session set-up:** one shared screen or one laptop per role.
 2. **Zero-share units:** forbidden at present; confirm.
 3. **Batching versus anchoring:** the default way a reader checks a label (Merkle proof, or on-chain
    current attestation). Needed before the attestation views in step 5.
